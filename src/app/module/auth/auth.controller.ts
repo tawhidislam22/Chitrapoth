@@ -108,7 +108,7 @@ const googleLoginSuccess = catchAsync(async (req: Request, res: Response) => {
         return sendResponse(res, { httpStatusCode: status.BAD_REQUEST, success: false, message: `Google login failed: ${req.query.error}`, data: null });
     }
 
-    const result = await AuthService.googleLoginSuccess(req.headers);
+    const result = await AuthService.googleLoginSuccess(req.cookies);
     
     if (result.accessToken) {
         res.cookie('accessToken', result.accessToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: process.env.NODE_ENV === "production" ? "none" : "lax" });

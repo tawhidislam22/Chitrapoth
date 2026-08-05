@@ -124,14 +124,27 @@ const resetPassword = async (payload: IResetPasswordPayload) => {
     return result;
 }
 
-const googleLoginSuccess = async (headers: any) => {
-    const session = await auth.api.getSession({
-        headers
+const googleLoginSuccess = async (cookies: any) => {
+    const sessionToken = cookies["better-auth.session_token"] || cookies["__Secure-better-auth.session_token"];
+    
+    if (!sessionToken) {
+        throw new AppError(status.UNAUTHORIZED, "Session token not found in cookies");
+    }
+    
+    const sessionRecord = await prisma.session.findFirst({
+        where: { token: sessionToken },
+        include: { user: true }
     });
     
-    if (!session) {
+    if (!sessionRecord) {
         throw new AppError(status.UNAUTHORIZED, "Invalid session");
     }
+    
+    if (sessionRecord.expiresAt < new Date()) {
+        throw new AppError(status.UNAUTHORIZED, "Session expired");
+    }
+    
+    const session = sessionRecord;
     
     const jwtPayload = { userId: session.user.id, email: session.user.email };
     const accessToken = generateAccessToken(jwtPayload);
