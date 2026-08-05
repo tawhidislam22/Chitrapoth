@@ -99,15 +99,16 @@ const resetPassword = catchAsync(async (req: Request, res: Response) => {
 });
 
 const googleLoginSuccess = catchAsync(async (req: Request, res: Response) => {
-    // Convert Express headers to standard Headers object
-    const headers = new Headers();
-    for (const [key, value] of Object.entries(req.headers)) {
-        if (value) {
-            headers.append(key, Array.isArray(value) ? value.join(", ") : value as string);
-        }
+    console.log("=== GOOGLE LOGIN SUCCESS ===");
+    console.log("Query:", req.query);
+    console.log("Headers:", req.headers);
+    console.log("Cookies:", req.cookies);
+
+    if (req.query.error) {
+        return sendResponse(res, { httpStatusCode: status.BAD_REQUEST, success: false, message: `Google login failed: ${req.query.error}`, data: null });
     }
-    
-    const result = await AuthService.googleLoginSuccess(headers);
+
+    const result = await AuthService.googleLoginSuccess(req.headers);
     
     if (result.accessToken) {
         res.cookie('accessToken', result.accessToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: process.env.NODE_ENV === "production" ? "none" : "lax" });

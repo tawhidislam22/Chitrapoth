@@ -124,7 +124,7 @@ const resetPassword = async (payload: IResetPasswordPayload) => {
     return result;
 }
 
-const googleLoginSuccess = async (headers: Headers) => {
+const googleLoginSuccess = async (headers: any) => {
     const session = await auth.api.getSession({
         headers
     });
