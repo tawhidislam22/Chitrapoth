@@ -10,17 +10,23 @@ const getSessionToken = (req: Request) => {
     return CookieUtils.getCookie(req, "better-auth.session_token") || req.headers.authorization?.split(" ")[1] || "";
 }
 
+const getCookieOptions = () => ({
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" as const : "lax" as const
+});
+
 const registerUser = catchAsync(async (req: Request, res: Response) => {
     const result = await AuthService.registerUser(req.body);
     
     if (result.token) {
-        res.cookie('better-auth.session_token', result.token, { httpOnly: true, secure: true, sameSite: 'none' });
+        res.cookie('better-auth.session_token', result.token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: process.env.NODE_ENV === "production" ? "none" : "lax" });
     }
     if (result.accessToken) {
-        res.cookie('accessToken', result.accessToken, { httpOnly: true, secure: true, sameSite: 'none' });
+        res.cookie('accessToken', result.accessToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: process.env.NODE_ENV === "production" ? "none" : "lax" });
     }
     if (result.refreshToken) {
-        res.cookie('refreshToken', result.refreshToken, { httpOnly: true, secure: true, sameSite: 'none' });
+        res.cookie('refreshToken', result.refreshToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: process.env.NODE_ENV === "production" ? "none" : "lax" });
     }
 
     sendResponse(res, { httpStatusCode: status.CREATED, success: true, message: "User registered successfully", data: result });
@@ -30,13 +36,13 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
     const result = await AuthService.loginUser(req.body);
 
     if (result.token) {
-        res.cookie('better-auth.session_token', result.token, { httpOnly: true, secure: true, sameSite: 'none' });
+        res.cookie('better-auth.session_token', result.token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: process.env.NODE_ENV === "production" ? "none" : "lax" });
     }
     if (result.accessToken) {
-        res.cookie('accessToken', result.accessToken, { httpOnly: true, secure: true, sameSite: 'none' });
+        res.cookie('accessToken', result.accessToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: process.env.NODE_ENV === "production" ? "none" : "lax" });
     }
     if (result.refreshToken) {
-        res.cookie('refreshToken', result.refreshToken, { httpOnly: true, secure: true, sameSite: 'none' });
+        res.cookie('refreshToken', result.refreshToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: process.env.NODE_ENV === "production" ? "none" : "lax" });
     }
 
     sendResponse(res, { httpStatusCode: status.OK, success: true, message: "User logged in successfully", data: result });
@@ -50,8 +56,8 @@ const refreshToken = catchAsync(async (req: Request, res: Response) => {
 
     const result = await AuthService.refreshTokens(token);
     
-    res.cookie('accessToken', result.accessToken, { httpOnly: true, secure: true, sameSite: 'none' });
-    res.cookie('refreshToken', result.refreshToken, { httpOnly: true, secure: true, sameSite: 'none' });
+    res.cookie('accessToken', result.accessToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: process.env.NODE_ENV === "production" ? "none" : "lax" });
+    res.cookie('refreshToken', result.refreshToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: process.env.NODE_ENV === "production" ? "none" : "lax" });
 
     sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Tokens refreshed successfully", data: result });
 });
@@ -93,9 +99,25 @@ const resetPassword = catchAsync(async (req: Request, res: Response) => {
 });
 
 const googleLoginSuccess = catchAsync(async (req: Request, res: Response) => {
-    const sessionToken = getSessionToken(req);
-    const result = await AuthService.googleLoginSuccess(sessionToken);
-    sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Google login successful", data: result });
+    // Convert Express headers to standard Headers object
+    const headers = new Headers();
+    for (const [key, value] of Object.entries(req.headers)) {
+        if (value) {
+            headers.append(key, Array.isArray(value) ? value.join(", ") : value as string);
+        }
+    }
+    
+    const result = await AuthService.googleLoginSuccess(headers);
+    
+    if (result.accessToken) {
+        res.cookie('accessToken', result.accessToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: process.env.NODE_ENV === "production" ? "none" : "lax" });
+    }
+    if (result.refreshToken) {
+        res.cookie('refreshToken', result.refreshToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: process.env.NODE_ENV === "production" ? "none" : "lax" });
+    }
+
+    // Redirect the user to the frontend after successful OAuth login
+    res.redirect(process.env.FRONTEND_URL || "http://localhost:3000");
 });
 
 export const AuthController = {

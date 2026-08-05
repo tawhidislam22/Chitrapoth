@@ -6,7 +6,7 @@ model Location {
   description  String   @db.Text
   
   // Stores the dynamic color palette (e.g., ["#1A2B3C", "#F0F0F0"]) for UI transitions
-  colorPalette Json     
+  colorPalette Json?
   
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

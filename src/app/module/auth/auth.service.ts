@@ -124,16 +124,20 @@ const resetPassword = async (payload: IResetPasswordPayload) => {
     return result;
 }
 
-const googleLoginSuccess = async (sessionToken: string) => {
+const googleLoginSuccess = async (headers: Headers) => {
     const session = await auth.api.getSession({
-        headers: new Headers({ Authorization: `Bearer ${sessionToken}` })
+        headers
     });
     
     if (!session) {
         throw new AppError(status.UNAUTHORIZED, "Invalid session");
     }
     
-    return session;
+    const jwtPayload = { userId: session.user.id, email: session.user.email };
+    const accessToken = generateAccessToken(jwtPayload);
+    const refreshToken = generateRefreshToken(jwtPayload);
+
+    return { session, accessToken, refreshToken };
 }
 
 export const AuthService = {
