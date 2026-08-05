@@ -1,5 +1,5 @@
 import { prisma } from "../../lib/prisma";
-import { Location, Prisma } from "@prisma/client";
+import { Location, Prisma } from "../../../generated/prisma";
 
 const createLocation = async (payload: Prisma.LocationCreateInput) => {
     return prisma.location.create({ data: payload });

@@ -1,5 +1,5 @@
 import { prisma } from "../../lib/prisma";
-import { Media, Prisma } from "@prisma/client";
+import { Media, Prisma } from "../../../generated/prisma";
 
 const createMedia = async (payload: Prisma.MediaUncheckedCreateInput) => {
     return prisma.media.create({ data: payload });

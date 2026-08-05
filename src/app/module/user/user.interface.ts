@@ -1,2 +1,2 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "../../../generated/prisma";
 export type IUpdateUser = Prisma.UserUpdateInput;

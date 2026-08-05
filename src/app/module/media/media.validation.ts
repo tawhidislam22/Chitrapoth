@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MediaType } from "@prisma/client";
+import { MediaType } from "../../../generated/prisma";
 
 const createMediaSchema = z.object({
     url: z.string({ required_error: "URL is required" }),

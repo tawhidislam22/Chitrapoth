@@ -2,7 +2,7 @@
 import { NextFunction, Request, Response } from "express";
 import status from "http-status";
 import z from "zod";
-import { Prisma } from "@prisma/client";
+import { Prisma } from "../../generated/prisma";
 import { envVars } from "../config/env";
 import AppError from "../errorHelpers/AppError";
 import { handlePrismaClientKnownRequestError,

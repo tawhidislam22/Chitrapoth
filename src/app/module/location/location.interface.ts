@@ -1,3 +1,3 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "../../../generated/prisma";
 export type ICreateLocation = Prisma.LocationCreateInput;
 export type IUpdateLocation = Prisma.LocationUpdateInput;

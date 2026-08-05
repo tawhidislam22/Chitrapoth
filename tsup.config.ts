@@ -9,5 +9,6 @@ export default defineConfig({
   bundle: true,
   splitting: false,
   sourcemap: true,
-  dts: false
+  dts: false,
+  external: ["@prisma/client-runtime-utils"]
 });
