@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { AuthRoutes } from "../module/auth/auth.route";
 import { UserRoutes } from "../module/user/user.route";
 import { LocationRoutes } from "../module/location/location.route";
 import { MediaRoutes } from "../module/media/media.route";
@@ -7,6 +8,7 @@ import { TimelineEventRoutes } from "../module/timelineEvent/timelineEvent.route
 
 const router = Router();
 
+router.use("/auth", AuthRoutes);
 router.use("/users", UserRoutes);
 router.use("/locations", LocationRoutes);
 router.use("/media", MediaRoutes);

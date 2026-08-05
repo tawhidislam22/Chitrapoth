@@ -2,6 +2,8 @@ import { prisma } from "../../lib/prisma";
 import AppError from "../../errorHelpers/AppError";
 import status from "http-status";
 
+import { Prisma } from "@prisma/client";
+
 const getUsers = async () => {
     return prisma.user.findMany({
         include: {
@@ -23,7 +25,22 @@ const getUserById = async (id: string) => {
     return user;
 }
 
+const updateUser = async (id: string, payload: Prisma.UserUpdateInput) => {
+    return prisma.user.update({
+        where: { id },
+        data: payload
+    });
+}
+
+const deleteUser = async (id: string) => {
+    return prisma.user.delete({
+        where: { id }
+    });
+}
+
 export const UserService = {
     getUsers,
     getUserById,
+    updateUser,
+    deleteUser
 }

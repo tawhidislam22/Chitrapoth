@@ -1,0 +1,119 @@
+import status from "http-status";
+import AppError from "../../errorHelpers/AppError";
+import { auth } from "../../lib/auth";
+import { prisma } from "../../lib/prisma";
+import { IRegisterUserPayload, ILoginUserPayload, IChangePasswordPayload, IVerifyEmailPayload, IForgetPasswordPayload, IResetPasswordPayload } from "./auth.interface";
+
+const registerUser = async (payload: IRegisterUserPayload) => {
+    const { name, email, password } = payload;
+    const data = await auth.api.signUpEmail({
+        body: { name, email, password: password || "" }
+    });
+
+    if (!data || !data.user) {
+        throw new AppError(status.INTERNAL_SERVER_ERROR, "User registration failed");
+    }
+
+    return data;
+}
+
+const loginUser = async (payload: ILoginUserPayload) => {
+    const { email, password } = payload;
+    const data = await auth.api.signInEmail({
+        body: { email, password: password || "" }
+    });
+    
+    if (!data || !data.user) {
+        throw new AppError(status.UNAUTHORIZED, "Invalid credentials");
+    }
+
+    return data;
+}
+
+const getMe = async (userId: string) => {
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        include: { itineraries: true }
+    });
+
+    if (!user) {
+        throw new AppError(status.NOT_FOUND, "User not found");
+    }
+
+    return user;
+}
+
+const changePassword = async (payload: IChangePasswordPayload, sessionToken: string) => {
+    const { currentPassword, newPassword } = payload;
+    const result = await auth.api.changePassword({
+        body: { currentPassword, newPassword },
+        headers: new Headers({ Authorization: `Bearer ${sessionToken}` })
+    });
+
+    return result;
+}
+
+const logoutUser = async (sessionToken: string) => {
+    const result = await auth.api.signOut({
+        headers: new Headers({ Authorization: `Bearer ${sessionToken}` })
+    });
+    return result;
+}
+
+const verifyEmail = async (payload: IVerifyEmailPayload) => {
+    const result = await auth.api.verifyEmailOTP({
+        body: { email: payload.email, otp: payload.otp }
+    });
+
+    if (result && result.status && result.user && !result.user.emailVerified) {
+        await prisma.user.update({
+            where: { id: result.user.id },
+            data: { emailVerified: true }
+        });
+    }
+    return result;
+}
+
+const forgetPassword = async (payload: IForgetPasswordPayload) => {
+    const user = await prisma.user.findUnique({ where: { email: payload.email } });
+    if (!user) throw new AppError(status.NOT_FOUND, "User not found");
+
+    await auth.api.requestPasswordResetEmailOTP({
+        body: { email: payload.email }
+    });
+    return { message: "Password reset OTP sent to email." };
+}
+
+const resetPassword = async (payload: IResetPasswordPayload) => {
+    const user = await prisma.user.findUnique({ where: { email: payload.email } });
+    if (!user) throw new AppError(status.NOT_FOUND, "User not found");
+
+    const result = await auth.api.resetPasswordEmailOTP({
+        body: { email: payload.email, otp: payload.otp, password: payload.newPassword }
+    });
+    return result;
+}
+
+const googleLoginSuccess = async (sessionToken: string) => {
+    const session = await auth.api.getSession({
+        headers: new Headers({ Authorization: `Bearer ${sessionToken}` })
+    });
+    
+    if (!session) {
+        throw new AppError(status.UNAUTHORIZED, "Invalid session");
+    }
+    
+    return session;
+}
+
+export const AuthService = {
+    registerUser,
+    loginUser,
+    getMe,
+    changePassword,
+    logoutUser,
+    verifyEmail,
+    forgetPassword,
+    resetPassword,
+    googleLoginSuccess
+}
