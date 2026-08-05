@@ -36,10 +36,8 @@ interface EnvConfig{
         STRIPE_SECRET_KEY: string;
         STRIPE_WEBHOOK_SECRET: string;
     },
-        SUPER_ADMIN_EMAIL: string;
-        SUPER_ADMIN_PASSWORD: string;
-
-
+    SUPER_ADMIN_EMAIL: string;
+    SUPER_ADMIN_PASSWORD: string;
 }
 
 const loadEnvVariables=():EnvConfig=>{
@@ -71,13 +69,10 @@ const loadEnvVariables=():EnvConfig=>{
         'STRIPE_WEBHOOK_SECRET',
         'SUPER_ADMIN_EMAIL',
         'SUPER_ADMIN_PASSWORD'
-
     ]
 
     requireEnvVariables.forEach((variables)=>{
         if(!process.env[variables]){
-            //throw new Error(`this variable not available in the env file`)
-
             throw new AppError(status.INTERNAL_SERVER_ERROR,`this variable ${variables} not available in the env file`)
         }
     })
@@ -91,6 +86,7 @@ const loadEnvVariables=():EnvConfig=>{
         ACCESS_TOKEN_SECRET: process.env.ACCESS_TOKEN_SECRET as string,
         REFRESH_TOKEN_SECRET: process.env.REFRESH_TOKEN_SECRET as string,
         ACCESS_TOKEN_EXPIRES_IN: process.env.ACCESS_TOKEN_EXPIRES_IN as string,
+        REFRESH_TOKEN_EXPIRES_IN: process.env.REFRESH_TOKEN_EXPIRES_IN as string,
         BETTER_AUTH_SESSION_TOKEN_EXPIRES_IN: process.env.BETTER_AUTH_SESSION_TOKEN_EXPIRES_IN as string,
         BETTER_AUTH_SESSION_TOKEN_UPDATE_AGE: process.env.BETTER_AUTH_SESSION_TOKEN_UPDATE_AGE as string,
         EMAIL_SENDER: {
@@ -100,7 +96,6 @@ const loadEnvVariables=():EnvConfig=>{
             SMTP_PORT: process.env.EMAIL_SENDER_SMTP_PORT as string,
             SMTP_FROM: process.env.EMAIL_SENDER_SMTP_FROM as string,
         },
-        REFRESH_TOKEN_EXPIRES_IN: process.env.REFRESH_TOKEN_EXPIRES_IN as string,
         GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID as string,
         GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET as string,
         GOOGLE_CALLBACK_URL: process.env.GOOGLE_CALLBACK_URL as string,
@@ -116,11 +111,7 @@ const loadEnvVariables=():EnvConfig=>{
         },
         SUPER_ADMIN_EMAIL: process.env.SUPER_ADMIN_EMAIL as string,
         SUPER_ADMIN_PASSWORD: process.env.SUPER_ADMIN_PASSWORD as string,
-        
-        
     }
 }
 
 export const envVars=loadEnvVariables()
-
-
