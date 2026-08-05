@@ -1,5 +1,5 @@
 import { prisma } from "../../lib/prisma";
-import { TimelineEvent, Prisma } from "../../../generated/prisma";
+import { TimelineEvent, Prisma } from "../../../generated/prisma/index.js";
 
 const createTimelineEvent = async (payload: Prisma.TimelineEventUncheckedCreateInput) => {
     return prisma.timelineEvent.create({ data: payload });

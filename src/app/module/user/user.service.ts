@@ -2,7 +2,7 @@ import { prisma } from "../../lib/prisma";
 import AppError from "../../errorHelpers/AppError";
 import status from "http-status";
 
-import { Prisma } from "../../../generated/prisma";
+import { Prisma } from "../../../generated/prisma/index.js";
 
 const getUsers = async () => {
     return prisma.user.findMany({

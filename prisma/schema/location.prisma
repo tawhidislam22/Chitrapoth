@@ -1,0 +1,19 @@
+model Location {
+  id           String   @id @default(uuid())
+  name         String   // e.g., "Sajek Valley"
+  slug         String   @unique
+  country      String
+  description  String   @db.Text
+  
+  // Stores the dynamic color palette (e.g., ["#1A2B3C", "#F0F0F0"]) for UI transitions
+  colorPalette Json     
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  media        Media[]
+  itineraries  Itinerary[]
+
+  @@map("location")
+}

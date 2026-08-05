@@ -1,0 +1,19 @@
+model Itinerary {
+  id          String   @id @default(uuid())
+  title       String   // e.g., "3 Days in the Clouds"
+  description String?
+  
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  timeline    TimelineEvent[]
+
+  @@map("itinerary")
+}

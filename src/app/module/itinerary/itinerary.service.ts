@@ -1,5 +1,5 @@
 import { prisma } from "../../lib/prisma";
-import { Itinerary, Prisma } from "../../../generated/prisma";
+import { Itinerary, Prisma } from "../../../generated/prisma/index.js";
 
 const createItinerary = async (payload: Prisma.ItineraryUncheckedCreateInput) => {
     return prisma.itinerary.create({ data: payload });
