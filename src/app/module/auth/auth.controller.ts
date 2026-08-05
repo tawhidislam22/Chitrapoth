@@ -4,6 +4,7 @@ import { AuthService } from "./auth.service";
 import { sendResponse } from "../../shared/sendResponse";
 import status from "http-status";
 import { CookieUtils } from "../../utils/cookie";
+import AppError from "../../errorHelpers/AppError";
 
 const getSessionToken = (req: Request) => {
     return CookieUtils.getCookie(req, "better-auth.session_token") || req.headers.authorization?.split(" ")[1] || "";
@@ -15,6 +16,12 @@ const registerUser = catchAsync(async (req: Request, res: Response) => {
     if (result.token) {
         res.cookie('better-auth.session_token', result.token, { httpOnly: true, secure: true, sameSite: 'none' });
     }
+    if (result.accessToken) {
+        res.cookie('accessToken', result.accessToken, { httpOnly: true, secure: true, sameSite: 'none' });
+    }
+    if (result.refreshToken) {
+        res.cookie('refreshToken', result.refreshToken, { httpOnly: true, secure: true, sameSite: 'none' });
+    }
 
     sendResponse(res, { httpStatusCode: status.CREATED, success: true, message: "User registered successfully", data: result });
 });
@@ -25,8 +32,28 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
     if (result.token) {
         res.cookie('better-auth.session_token', result.token, { httpOnly: true, secure: true, sameSite: 'none' });
     }
+    if (result.accessToken) {
+        res.cookie('accessToken', result.accessToken, { httpOnly: true, secure: true, sameSite: 'none' });
+    }
+    if (result.refreshToken) {
+        res.cookie('refreshToken', result.refreshToken, { httpOnly: true, secure: true, sameSite: 'none' });
+    }
 
     sendResponse(res, { httpStatusCode: status.OK, success: true, message: "User logged in successfully", data: result });
+});
+
+const refreshToken = catchAsync(async (req: Request, res: Response) => {
+    const token = CookieUtils.getCookie(req, "refreshToken") || req.body.refreshToken;
+    if (!token) {
+        throw new AppError(status.UNAUTHORIZED, "Refresh token not found");
+    }
+
+    const result = await AuthService.refreshTokens(token);
+    
+    res.cookie('accessToken', result.accessToken, { httpOnly: true, secure: true, sameSite: 'none' });
+    res.cookie('refreshToken', result.refreshToken, { httpOnly: true, secure: true, sameSite: 'none' });
+
+    sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Tokens refreshed successfully", data: result });
 });
 
 const getMe = catchAsync(async (req: Request, res: Response) => {
@@ -45,6 +72,8 @@ const logoutUser = catchAsync(async (req: Request, res: Response) => {
     const sessionToken = getSessionToken(req);
     const result = await AuthService.logoutUser(sessionToken);
     res.clearCookie('better-auth.session_token');
+    res.clearCookie('accessToken');
+    res.clearCookie('refreshToken');
     sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Logged out successfully", data: result });
 });
 
@@ -72,6 +101,7 @@ const googleLoginSuccess = catchAsync(async (req: Request, res: Response) => {
 export const AuthController = {
     registerUser,
     loginUser,
+    refreshToken,
     getMe,
     changePassword,
     logoutUser,

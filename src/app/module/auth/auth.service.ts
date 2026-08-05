@@ -3,6 +3,7 @@ import AppError from "../../errorHelpers/AppError";
 import { auth } from "../../lib/auth";
 import { prisma } from "../../lib/prisma";
 import { IRegisterUserPayload, ILoginUserPayload, IChangePasswordPayload, IVerifyEmailPayload, IForgetPasswordPayload, IResetPasswordPayload } from "./auth.interface";
+import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from "../../utils/jwt";
 
 const registerUser = async (payload: IRegisterUserPayload) => {
     const { name, email, password } = payload;
@@ -14,7 +15,11 @@ const registerUser = async (payload: IRegisterUserPayload) => {
         throw new AppError(status.INTERNAL_SERVER_ERROR, "User registration failed");
     }
 
-    return data;
+    const jwtPayload = { userId: data.user.id, email: data.user.email };
+    const accessToken = generateAccessToken(jwtPayload);
+    const refreshToken = generateRefreshToken(jwtPayload);
+
+    return { ...data, accessToken, refreshToken };
 }
 
 const loginUser = async (payload: ILoginUserPayload) => {
@@ -27,7 +32,32 @@ const loginUser = async (payload: ILoginUserPayload) => {
         throw new AppError(status.UNAUTHORIZED, "Invalid credentials");
     }
 
-    return data;
+    const jwtPayload = { userId: data.user.id, email: data.user.email };
+    const accessToken = generateAccessToken(jwtPayload);
+    const refreshToken = generateRefreshToken(jwtPayload);
+
+    return { ...data, accessToken, refreshToken };
+}
+
+const refreshTokens = async (token: string) => {
+    let decoded;
+    try {
+        decoded = verifyRefreshToken(token) as any;
+    } catch (error) {
+        throw new AppError(status.UNAUTHORIZED, "Invalid refresh token");
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: decoded.userId } });
+    if (!user) {
+        throw new AppError(status.UNAUTHORIZED, "User not found");
+    }
+
+    const jwtPayload = { userId: user.id, email: user.email };
+    const accessToken = generateAccessToken(jwtPayload);
+    // Optionally rotate the refresh token
+    const refreshToken = generateRefreshToken(jwtPayload);
+
+    return { accessToken, refreshToken };
 }
 
 const getMe = async (userId: string) => {
@@ -109,6 +139,7 @@ const googleLoginSuccess = async (sessionToken: string) => {
 export const AuthService = {
     registerUser,
     loginUser,
+    refreshTokens,
     getMe,
     changePassword,
     logoutUser,

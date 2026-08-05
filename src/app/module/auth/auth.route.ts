@@ -8,6 +8,7 @@ const router = Router();
 
 router.post("/register", validateRequest(AuthValidation.registerUserSchema), AuthController.registerUser);
 router.post("/login", validateRequest(AuthValidation.loginUserSchema), AuthController.loginUser);
+router.post("/refresh-token", AuthController.refreshToken);
 router.post("/me", checkAuth(), AuthController.getMe);
 router.post("/change-password", checkAuth(), validateRequest(AuthValidation.changePasswordSchema), AuthController.changePassword);
 router.post("/logout", checkAuth(), AuthController.logoutUser);
