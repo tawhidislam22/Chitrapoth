@@ -2,26 +2,18 @@ import { Response } from "express";
 import { JwtPayload, SignOptions } from "jsonwebtoken";
 import { envVars } from "../config/env";
 import { CookieUtils } from "./cookie";
-import { jwtUtils } from "./jwt";
+import { generateAccessToken, generateRefreshToken } from "./jwt";
 
 
 //Creating access token
 const getAccessToken = (payload: JwtPayload) => {
-    const accessToken = jwtUtils.createToken(
-        payload,
-        envVars.ACCESS_TOKEN_SECRET,
-        { expiresIn: envVars.ACCESS_TOKEN_EXPIRES_IN } as SignOptions
-    );
+    const accessToken = generateAccessToken(payload);
 
     return accessToken;
 }
 
 const getRefreshToken = (payload: JwtPayload) => {
-    const refreshToken = jwtUtils.createToken(
-        payload,
-        envVars.REFRESH_TOKEN_SECRET,
-        { expiresIn: envVars.REFRESH_TOKEN_EXPIRES_IN } as SignOptions
-    );
+    const refreshToken = generateRefreshToken(payload);
     return refreshToken;
 }
 

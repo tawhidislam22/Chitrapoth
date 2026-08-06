@@ -1,12 +1,19 @@
 import { prisma } from "../../lib/prisma";
 import { TimelineEvent, Prisma } from "../../../generated/prisma/index.js";
+import { QueryBuilder } from "../../utils/QueryBuilder";
 
 const createTimelineEvent = async (payload: Prisma.TimelineEventUncheckedCreateInput) => {
     return prisma.timelineEvent.create({ data: payload });
 }
 
-const getTimelineEvents = async () => {
-    return prisma.timelineEvent.findMany({ include: { itinerary: true } });
+const getTimelineEvents = async (query: Record<string, unknown>) => {
+    const timelineEventQuery = new QueryBuilder(prisma.timelineEvent as any, query as any, {
+        searchableFields: ['title', 'description', 'timeLabel'],
+        filterableFields: ['itineraryId'],
+        defaultSortBy: 'orderIndex'
+    }).search().filter().sort().paginate().include({ itinerary: true });
+
+    return await timelineEventQuery.execute();
 }
 
 const getTimelineEventById = async (id: string) => {

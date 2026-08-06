@@ -1,13 +1,13 @@
 model Media {
-  id          String   @id @default(uuid())
-  url         String   // URL to image or video
-  type        MediaType // IMAGE or VIDEO
-  altText     String?
-  isHero      Boolean  @default(false) // If true, used for the full-screen background
-  isParallax  Boolean  @default(false) // Used to trigger parallax scrolling logic
-  
-  locationId  String
-  location    Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  id         String    @id @default(uuid())
+  url        String // URL to image or video
+  type       MediaType // IMAGE or VIDEO
+  altText    String?
+  isHero     Boolean   @default(false) // If true, used for the full-screen background
+  isParallax Boolean   @default(false) // Used to trigger parallax scrolling logic
+
+  locationId String
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
 
   @@map("media")
 }

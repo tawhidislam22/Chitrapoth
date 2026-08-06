@@ -1,10 +1,10 @@
 import { z } from "zod";
 
 const createLocationSchema = z.object({
-    name: z.string({ required_error: "Name is required" }),
-    slug: z.string({ required_error: "Slug is required" }),
-    country: z.string({ required_error: "Country is required" }),
-    description: z.string({ required_error: "Description is required" }),
+    name: z.string().min(1, "Name is required"),
+    slug: z.string().min(1, "Slug is required"),
+    country: z.string().min(1, "Country is required"),
+    description: z.string().min(1, "Description is required"),
     colorPalette: z.any().optional(),
 });
 

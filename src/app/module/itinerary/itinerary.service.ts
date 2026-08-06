@@ -1,12 +1,18 @@
 import { prisma } from "../../lib/prisma";
 import { Itinerary, Prisma } from "../../../generated/prisma/index.js";
+import { QueryBuilder } from "../../utils/QueryBuilder";
 
 const createItinerary = async (payload: Prisma.ItineraryUncheckedCreateInput) => {
     return prisma.itinerary.create({ data: payload });
 }
 
-const getItineraries = async () => {
-    return prisma.itinerary.findMany({ include: { timeline: true, location: true, author: true } });
+const getItineraries = async (query: Record<string, unknown>) => {
+    const itineraryQuery = new QueryBuilder(prisma.itinerary as any, query as any, {
+        searchableFields: ['title', 'description'],
+        filterableFields: ['locationId', 'authorId', 'status', 'difficulty', 'season', 'price', 'durationDays']
+    }).search().filter().sort().paginate().include({ timeline: true, location: true, author: true });
+
+    return await itineraryQuery.execute();
 }
 
 const getItineraryById = async (id: string) => {

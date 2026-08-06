@@ -1,12 +1,19 @@
 import { prisma } from "../../lib/prisma";
 import { Location, Prisma } from "../../../generated/prisma/index.js";
+import { QueryBuilder } from "../../utils/QueryBuilder";
 
 const createLocation = async (payload: Prisma.LocationCreateInput) => {
     return prisma.location.create({ data: payload });
 }
 
-const getLocations = async () => {
-    return prisma.location.findMany({ include: { media: true, itineraries: true } });
+const getLocations = async (query: Record<string, unknown>) => {
+    const locationQuery = new QueryBuilder(prisma.location as any, query as any, {
+        searchableFields: ['name', 'country', 'city'],
+        filterableFields: ['slug', 'status']
+    }).search().filter().sort().paginate().include({ media: true, itineraries: true });
+
+    const result = await locationQuery.execute();
+    return result;
 }
 
 const getLocationById = async (id: string) => {

@@ -10,22 +10,22 @@ const createLocation = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getLocations = catchAsync(async (req: Request, res: Response) => {
-    const result = await LocationService.getLocations();
-    sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Locations fetched successfully", data: result });
+    const result = await LocationService.getLocations(req.query);
+    sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Locations fetched successfully", data: result.data, meta: result.meta });
 });
 
 const getLocationById = catchAsync(async (req: Request, res: Response) => {
-    const result = await LocationService.getLocationById(req.params.id);
+    const result = await LocationService.getLocationById(req.params.id as string);
     sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Location fetched successfully", data: result });
 });
 
 const updateLocation = catchAsync(async (req: Request, res: Response) => {
-    const result = await LocationService.updateLocation(req.params.id, req.body);
+    const result = await LocationService.updateLocation(req.params.id as string, req.body);
     sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Location updated successfully", data: result });
 });
 
 const deleteLocation = catchAsync(async (req: Request, res: Response) => {
-    const result = await LocationService.deleteLocation(req.params.id);
+    const result = await LocationService.deleteLocation(req.params.id as string);
     sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Location deleted successfully", data: result });
 });
 

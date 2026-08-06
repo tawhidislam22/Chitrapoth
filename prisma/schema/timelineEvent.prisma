@@ -1,10 +1,10 @@
 model TimelineEvent {
-  id          String   @id @default(uuid())
-  timeLabel   String   // e.g., "Day 1 - 06:00 AM" or "Sunset"
+  id          String @id @default(uuid())
+  timeLabel   String // e.g., "Day 1 - 06:00 AM" or "Sunset"
   title       String
-  description String   @db.Text
-  orderIndex  Int      // Used to sort the interactive timeline chronologically
-  
+  description String @db.Text
+  orderIndex  Int // Used to sort the interactive timeline chronologically
+
   itineraryId String
   itinerary   Itinerary @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
 

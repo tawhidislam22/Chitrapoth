@@ -1,4 +1,4 @@
-import { Role } from "../../generated/prisma/enums";
+export type Role = "ADMIN" | "USER";
 
 export interface IRequestUser{
     userId : string;

@@ -99,26 +99,25 @@ const resetPassword = catchAsync(async (req: Request, res: Response) => {
 });
 
 const googleLoginSuccess = catchAsync(async (req: Request, res: Response) => {
-    console.log("=== GOOGLE LOGIN SUCCESS ===");
-    console.log("Query:", req.query);
-    console.log("Headers:", req.headers);
-    console.log("Cookies:", req.cookies);
-
     if (req.query.error) {
-        return sendResponse(res, { httpStatusCode: status.BAD_REQUEST, success: false, message: `Google login failed: ${req.query.error}`, data: null });
+        const frontendURL = process.env.FRONTEND_URL || "http://localhost:3000";
+        return res.redirect(`${frontendURL}/login?error=${encodeURIComponent(req.query.error as string)}`);
     }
 
     const result = await AuthService.googleLoginSuccess(req.cookies);
     
-    if (result.accessToken) {
-        res.cookie('accessToken', result.accessToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: process.env.NODE_ENV === "production" ? "none" : "lax" });
-    }
-    if (result.refreshToken) {
-        res.cookie('refreshToken', result.refreshToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: process.env.NODE_ENV === "production" ? "none" : "lax" });
-    }
+    const frontendURL = process.env.FRONTEND_URL || "http://localhost:3000";
+    const params = new URLSearchParams();
+    if (result.accessToken) params.set('accessToken', result.accessToken);
+    if (result.refreshToken) params.set('refreshToken', result.refreshToken);
+    if (result.session?.token) params.set('sessionToken', result.session.token);
+    
+    res.redirect(`${frontendURL}/api/auth/google/callback?${params.toString()}`);
+});
 
-    // Redirect the user to the frontend after successful OAuth login
-    res.redirect(process.env.FRONTEND_URL || "http://localhost:3000");
+const resendOtp = catchAsync(async (req: Request, res: Response) => {
+    const result = await AuthService.resendOtp(req.body);
+    sendResponse(res, { httpStatusCode: status.OK, success: true, message: "OTP resent successfully", data: result });
 });
 
 export const AuthController = {
@@ -131,5 +130,6 @@ export const AuthController = {
     verifyEmail,
     forgetPassword,
     resetPassword,
-    googleLoginSuccess
+    googleLoginSuccess,
+    resendOtp
 }

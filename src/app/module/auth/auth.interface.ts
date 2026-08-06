@@ -28,3 +28,8 @@ export interface IResetPasswordPayload {
     otp: string;
     newPassword: string;
 }
+
+export interface IResendOtpPayload {
+    email: string;
+    type?: "email-verification" | "forget-password" | "sign-in";
+}

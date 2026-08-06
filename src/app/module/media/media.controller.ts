@@ -10,22 +10,22 @@ const createMedia = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getMedia = catchAsync(async (req: Request, res: Response) => {
-    const result = await MediaService.getMedia();
-    sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Media fetched successfully", data: result });
+    const result = await MediaService.getMedia(req.query);
+    sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Media fetched successfully", data: result.data, meta: result.meta });
 });
 
 const getMediaById = catchAsync(async (req: Request, res: Response) => {
-    const result = await MediaService.getMediaById(req.params.id);
+    const result = await MediaService.getMediaById(req.params.id as string);
     sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Media fetched successfully", data: result });
 });
 
 const updateMedia = catchAsync(async (req: Request, res: Response) => {
-    const result = await MediaService.updateMedia(req.params.id, req.body);
+    const result = await MediaService.updateMedia(req.params.id as string, req.body);
     sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Media updated successfully", data: result });
 });
 
 const deleteMedia = catchAsync(async (req: Request, res: Response) => {
-    const result = await MediaService.deleteMedia(req.params.id);
+    const result = await MediaService.deleteMedia(req.params.id as string);
     sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Media deleted successfully", data: result });
 });
 

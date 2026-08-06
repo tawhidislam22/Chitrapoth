@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 const createTimelineEventSchema = z.object({
-    timeLabel: z.string({ required_error: "Time Label is required" }),
-    title: z.string({ required_error: "Title is required" }),
-    description: z.string({ required_error: "Description is required" }),
-    orderIndex: z.number({ required_error: "Order Index is required" }),
-    itineraryId: z.string({ required_error: "Itinerary ID is required" }),
+    timeLabel: z.string().min(1, "Time Label is required"),
+    title: z.string().min(1, "Title is required"),
+    description: z.string().min(1, "Description is required"),
+    orderIndex: z.number(),
+    itineraryId: z.string().min(1, "Itinerary ID is required"),
 });
 
 const updateTimelineEventSchema = z.object({

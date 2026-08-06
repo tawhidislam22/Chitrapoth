@@ -1,10 +1,10 @@
 import { z } from "zod";
 
 const createItinerarySchema = z.object({
-    title: z.string({ required_error: "Title is required" }),
+    title: z.string().min(1, "Title is required"),
     description: z.string().optional(),
-    locationId: z.string({ required_error: "Location ID is required" }),
-    authorId: z.string({ required_error: "Author ID is required" }),
+    locationId: z.string().min(1, "Location ID is required"),
+    authorId: z.string().min(1, "Author ID is required"),
 });
 
 const updateItinerarySchema = z.object({

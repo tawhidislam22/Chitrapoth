@@ -1,12 +1,19 @@
 import { prisma } from "../../lib/prisma";
 import { Media, Prisma } from "../../../generated/prisma/index.js";
+import { QueryBuilder } from "../../utils/QueryBuilder";
 
 const createMedia = async (payload: Prisma.MediaUncheckedCreateInput) => {
     return prisma.media.create({ data: payload });
 }
 
-const getMedia = async () => {
-    return prisma.media.findMany({ include: { location: true } });
+const getMedia = async (query: Record<string, unknown>) => {
+    const mediaQuery = new QueryBuilder(prisma.media as any, query as any, {
+        searchableFields: ['url'],
+        filterableFields: ['locationId', 'type', 'isHero'],
+        defaultSortBy: 'id'
+    }).search().filter().sort().paginate().include({ location: true });
+
+    return await mediaQuery.execute();
 }
 
 const getMediaById = async (id: string) => {

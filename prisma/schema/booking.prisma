@@ -1,0 +1,17 @@
+model Booking {
+  id          String   @id @default(uuid())
+  userId      String
+  itineraryId String
+  startDate   DateTime
+  status      String   @default("PENDING") // PENDING, CONFIRMED, CANCELLED
+  totalPrice  Float
+  
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itinerary   Itinerary @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
+  payment     Payment?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("booking")
+}

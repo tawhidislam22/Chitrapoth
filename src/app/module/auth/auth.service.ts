@@ -2,7 +2,7 @@ import status from "http-status";
 import AppError from "../../errorHelpers/AppError";
 import { auth } from "../../lib/auth";
 import { prisma } from "../../lib/prisma";
-import { IRegisterUserPayload, ILoginUserPayload, IChangePasswordPayload, IVerifyEmailPayload, IForgetPasswordPayload, IResetPasswordPayload } from "./auth.interface";
+import { IRegisterUserPayload, ILoginUserPayload, IChangePasswordPayload, IVerifyEmailPayload, IForgetPasswordPayload, IResetPasswordPayload, IResendOtpPayload } from "./auth.interface";
 import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from "../../utils/jwt";
 
 const registerUser = async (payload: IRegisterUserPayload) => {
@@ -95,12 +95,21 @@ const verifyEmail = async (payload: IVerifyEmailPayload) => {
         body: { email: payload.email, otp: payload.otp }
     });
 
-    if (result && result.status && result.user && !result.user.emailVerified) {
-        await prisma.user.update({
-            where: { id: result.user.id },
-            data: { emailVerified: true }
-        });
+    if (result && result.status && result.user) {
+        if (!result.user.emailVerified) {
+            await prisma.user.update({
+                where: { id: result.user.id },
+                data: { emailVerified: true }
+            });
+        }
+        
+        const jwtPayload = { userId: result.user.id, email: result.user.email };
+        const accessToken = generateAccessToken(jwtPayload);
+        const refreshToken = generateRefreshToken(jwtPayload);
+        
+        return { ...result, accessToken, refreshToken };
     }
+    
     return result;
 }
 
@@ -125,11 +134,14 @@ const resetPassword = async (payload: IResetPasswordPayload) => {
 }
 
 const googleLoginSuccess = async (cookies: any) => {
-    const sessionToken = cookies["better-auth.session_token"] || cookies["__Secure-better-auth.session_token"];
+    const rawSessionToken = cookies["better-auth.session_token"] || cookies["__Secure-better-auth.session_token"];
     
-    if (!sessionToken) {
+    if (!rawSessionToken) {
         throw new AppError(status.UNAUTHORIZED, "Session token not found in cookies");
     }
+
+    // Better-auth stores cookies as "token.signature" — only the token part is in the DB
+    const sessionToken = rawSessionToken.includes('.') ? rawSessionToken.split('.')[0] : rawSessionToken;
     
     const sessionRecord = await prisma.session.findFirst({
         where: { token: sessionToken },
@@ -153,6 +165,17 @@ const googleLoginSuccess = async (cookies: any) => {
     return { session, accessToken, refreshToken };
 }
 
+const resendOtp = async (payload: IResendOtpPayload) => {
+    const user = await prisma.user.findUnique({ where: { email: payload.email } });
+    if (!user) throw new AppError(status.NOT_FOUND, "User not found");
+
+    const result = await auth.api.sendVerificationOTP({
+        body: { email: payload.email, type: payload.type || "email-verification" }
+    });
+    
+    return { message: "OTP resent successfully" };
+}
+
 export const AuthService = {
     registerUser,
     loginUser,
@@ -163,5 +186,6 @@ export const AuthService = {
     verifyEmail,
     forgetPassword,
     resetPassword,
-    googleLoginSuccess
+    googleLoginSuccess,
+    resendOtp
 }

@@ -232,7 +232,7 @@ TInclude = Record<string, unknown>
     }
 
     sort () : this {
-        const sortBy = this.queryParams.sortBy || 'createdAt';
+        const sortBy = this.queryParams.sortBy || this.config.defaultSortBy || 'createdAt';
         const sortOrder = this.queryParams.sortOrder === 'asc' ? 'asc' : 'desc';
 
         this.sortBy = sortBy;

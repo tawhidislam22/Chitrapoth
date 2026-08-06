@@ -10,22 +10,22 @@ const createItinerary = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getItineraries = catchAsync(async (req: Request, res: Response) => {
-    const result = await ItineraryService.getItineraries();
-    sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Itineraries fetched successfully", data: result });
+    const result = await ItineraryService.getItineraries(req.query);
+    sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Itineraries fetched successfully", data: result.data, meta: result.meta });
 });
 
 const getItineraryById = catchAsync(async (req: Request, res: Response) => {
-    const result = await ItineraryService.getItineraryById(req.params.id);
+    const result = await ItineraryService.getItineraryById(req.params.id as string);
     sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Itinerary fetched successfully", data: result });
 });
 
 const updateItinerary = catchAsync(async (req: Request, res: Response) => {
-    const result = await ItineraryService.updateItinerary(req.params.id, req.body);
+    const result = await ItineraryService.updateItinerary(req.params.id as string, req.body);
     sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Itinerary updated successfully", data: result });
 });
 
 const deleteItinerary = catchAsync(async (req: Request, res: Response) => {
-    const result = await ItineraryService.deleteItinerary(req.params.id);
+    const result = await ItineraryService.deleteItinerary(req.params.id as string);
     sendResponse(res, { httpStatusCode: status.OK, success: true, message: "Itinerary deleted successfully", data: result });
 });
 

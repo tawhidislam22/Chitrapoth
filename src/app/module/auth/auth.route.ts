@@ -9,12 +9,13 @@ const router = Router();
 router.post("/register", validateRequest(AuthValidation.registerUserSchema), AuthController.registerUser);
 router.post("/login", validateRequest(AuthValidation.loginUserSchema), AuthController.loginUser);
 router.post("/refresh-token", AuthController.refreshToken);
-router.post("/me", checkAuth(), AuthController.getMe);
+router.get("/me", checkAuth(), AuthController.getMe);
 router.post("/change-password", checkAuth(), validateRequest(AuthValidation.changePasswordSchema), AuthController.changePassword);
 router.post("/logout", checkAuth(), AuthController.logoutUser);
 router.post("/verify-email", validateRequest(AuthValidation.verifyEmailSchema), AuthController.verifyEmail);
 router.post("/forget-password", validateRequest(AuthValidation.forgetPasswordSchema), AuthController.forgetPassword);
 router.post("/reset-password", validateRequest(AuthValidation.resetPasswordSchema), AuthController.resetPassword);
-router.get("/google/success", AuthController.googleLoginSuccess);
+router.post("/resend-otp", validateRequest(AuthValidation.resendOtpSchema), AuthController.resendOtp);
+router.get("/login/google", AuthController.googleLoginSuccess);
 
 export const AuthRoutes = router;

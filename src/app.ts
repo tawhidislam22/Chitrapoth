@@ -27,7 +27,13 @@ app.use(cors({
 app.all(["/api/auth", "/api/auth/*path"], toNodeHandler(auth));
 
 app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+app.use(express.json({
+    verify: (req: any, res, buf) => {
+        if (req.originalUrl.includes('/webhook')) {
+            req.rawBody = buf;
+        }
+    }
+}));
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 

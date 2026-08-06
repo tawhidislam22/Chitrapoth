@@ -1,17 +1,18 @@
 model User {
-  id            String    @id
+  id            String   @id
   name          String
   email         String
   emailVerified Boolean
   image         String?
   createdAt     DateTime
   updatedAt     DateTime
-  
-  sessions      Session[]
-  accounts      Account[]
-  
+
+  sessions Session[]
+  accounts Account[]
+
   // App relation: Users can create/save itineraries
-  itineraries   Itinerary[] 
+  itineraries Itinerary[]
+  bookings    Booking[]
 
   @@unique([email])
   @@map("user")
