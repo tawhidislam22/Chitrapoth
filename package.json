@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "node dist/server.js",
-    "build": "prisma generate && tsup",
+    "build": "prisma generate --schema=prisma/schema && tsup",
+    "build:docker": "prisma generate --schema=prisma/schema && tsc -p tsconfig.json",
     "dev": "tsx watch src/server.ts",
     "lint": "eslint ./src/**/*",
     "migrate": "prisma migrate dev",
@@ -80,4 +81,5 @@
       "prisma"
     ]
   }
+ 
 }
