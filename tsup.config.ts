@@ -10,5 +10,13 @@ export default defineConfig({
   splitting: false,
   sourcemap: true,
   dts: false,
-  external: ["@prisma/client-runtime-utils"]
+  external: [
+    "@prisma/client-runtime-utils",
+  ],
+  banner: {
+    js: `
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+`,
+  },
 });
