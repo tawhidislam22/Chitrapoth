@@ -163,4 +163,33 @@ const handleWebhook = async (rawBody: Buffer | string, signature: string) => {
     }
 };
 
-export const PaymentService = { createCheckoutSession, handleWebhook };
+const getInvoiceViewData = async (bookingId: string) => {
+    const booking = await prisma.booking.findUnique({
+        where: { id: bookingId },
+        include: {
+            user: true,
+            itinerary: { include: { location: true } }
+        }
+    });
+
+    if (!booking) {
+        throw new AppError(httpStatus.NOT_FOUND, "Booking not found");
+    }
+
+    const payment = await prisma.payment.findFirst({
+        where: { bookingId }
+    });
+
+    if (!payment) {
+        throw new AppError(httpStatus.NOT_FOUND, "Payment record not found");
+    }
+
+    return {
+        booking,
+        user: booking.user,
+        itinerary: booking.itinerary,
+        payment
+    };
+};
+
+export const PaymentService = { createCheckoutSession, handleWebhook, getInvoiceViewData };

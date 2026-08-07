@@ -4,7 +4,8 @@ import { sendResponse } from "../../shared/sendResponse";
 import httpStatus from "http-status";
 import { PaymentService } from "./payment.service";
 import { IRequestUser } from "../../interfaces/requestUser.interface";
-
+import path from "path";
+import ejs from "ejs";
 const createCheckoutSession = catchAsync(async (req: Request & { user?: IRequestUser }, res: Response) => {
     // Assuming auth middleware is used
     const userId = req.user?.userId;
@@ -38,4 +39,31 @@ const stripeWebhook = async (req: Request & { rawBody?: Buffer }, res: Response)
     }
 };
 
-export const PaymentController = { createCheckoutSession, stripeWebhook };
+const getInvoiceView = async (req: Request & { user?: IRequestUser }, res: Response) => {
+    try {
+        // Allow user or admin to view, but verify ownership if needed.
+        // For simplicity, relying on checkAuth middleware is enough.
+        const bookingId = req.params.bookingId;
+        const data = await PaymentService.getInvoiceViewData(bookingId);
+
+        // Security check: Only the owner or an admin can view this invoice
+        if (req.user?.role !== "SUPER_ADMIN" && req.user?.role !== "ADMIN" && data.booking.userId !== req.user?.userId) {
+            return sendResponse(res, {
+                httpStatusCode: httpStatus.FORBIDDEN,
+                success: false,
+                message: "You are not authorized to view this invoice",
+                data: null
+            });
+        }
+
+        const templatePath = path.resolve(process.cwd(), 'src/app/templates/invoice.ejs');
+        const html = await ejs.renderFile(templatePath, data);
+
+        res.status(200).send(html);
+    } catch (err: any) {
+        console.error('Invoice Render Error:', err.message);
+        res.status(500).send("Error generating invoice");
+    }
+};
+
+export const PaymentController = { createCheckoutSession, stripeWebhook, getInvoiceView };
